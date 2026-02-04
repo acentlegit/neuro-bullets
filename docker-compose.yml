@@ -1,0 +1,60 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: ete-mongodb
+    ports:
+      - "27019:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: ete-redis
+    ports:
+      - "6379:6379"
+
+  # Ollama is running locally, not in Docker
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ete-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+
+  backend:
+    build:
+      context: ./backend
+    container_name: ete-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - MONGO_URI=mongodb://mongodb:27017/ete
+      - MONGO_URI_EXTERNAL=mongodb://localhost:27019/ete
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=change_me_in_prod
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_MODEL=llama3.1:8b
+      - UPLOAD_DIR=/app/uploads
+    depends_on:
+      - mongodb
+      - redis
+    volumes:
+      - backend_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ete-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:3000
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+  backend_uploads:

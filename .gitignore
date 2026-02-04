@@ -1,0 +1,68 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Production
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.production
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Uploads (user-generated content - don't commit)
+uploads/
+backend/uploads/
+
+# Docker
+.dockerignore
+
+# Misc
+*.tsbuildinfo
+.cache/
+
+# Local development scripts (Windows)
+*.ps1
+*.bat
+
+# Test and temporary files
+test-*.js
+test-*.ps1
+clear-*.js
+clear-*.ps1
+check-*.js
+seed-*.js
+seed-*.ps1
+fix-*.ps1
+verify-*.ps1
+
+# AWS deployment files (keep local)
+.aws/
+*.pem
+*.ppk

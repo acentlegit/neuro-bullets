@@ -1,0 +1,64 @@
+# Nginx Configuration for ETE Application
+# Copy this to /etc/nginx/sites-available/ete-app on EC2
+# Then: sudo ln -s /etc/nginx/sites-available/ete-app /etc/nginx/sites-enabled/
+# Then: sudo nginx -t && sudo systemctl restart nginx
+
+server {
+    listen 80;
+    server_name YOUR_EC2_IP_OR_DOMAIN;
+
+    # Increase body size for file uploads
+    client_max_body_size 100M;
+
+    # Frontend - Proxy to S3 or serve locally
+    # Option 1: Proxy to S3 (recommended)
+    location / {
+        proxy_pass http://YOUR_S3_BUCKET.s3-website-REGION.amazonaws.com;
+        proxy_set_header Host YOUR_S3_BUCKET.s3-website-REGION.amazonaws.com;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Option 2: Serve from local files (if frontend is on EC2)
+    # location / {
+    #     root /home/ubuntu/ete-app/frontend/dist;
+    #     try_files $uri $uri/ /index.html;
+    # }
+
+    # Backend API - Proxy to NestJS
+    location /api {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+        proxy_read_timeout 300s;
+        proxy_connect_timeout 75s;
+    }
+
+    # Backend API routes (without /api prefix)
+    location ~ ^/(auth|sessions|neurobullets|media) {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+        proxy_read_timeout 300s;
+        proxy_connect_timeout 75s;
+    }
+
+    # Health check endpoint
+    location /health {
+        proxy_pass http://localhost:3000/health;
+        access_log off;
+    }
+}
